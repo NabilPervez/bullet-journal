@@ -101,6 +101,39 @@
   --shadow-pop: 0 10px 30px rgba(20, 20, 26, 0.16);
 }
 
+/* ---- v3 themes. Each swaps the same token set; src/lib/themes.test.js
+   checks every one for AA contrast, so a new theme can't ship unreadable. */
+[data-theme="paper"] {
+  --bg: #F3EBDD; --surface: #FBF6EC; --surface-2: #E8DECB; --surface-3: #DDD0B8;
+  --line: #D9CCB4; --line-strong: #BBA98A;
+  --text: #2A2420; --text-muted: #5E5348; --text-dim: #7A6D5F;
+  --volt: #9CCB3B; --blaze: #E8734A; --cobalt: #5B8FD6; --amber: #E0A63A; --grape: #A98BD9; --flare: #C2334D;
+  --accent: #2E4A7D; --on-accent: #FBF6EC; --accent-ink: #2E4A7D;
+  --shadow-1: 0 1px 2px rgba(42,36,32,.08); --shadow-2: 0 8px 24px rgba(42,36,32,.1); --shadow-pop: 0 10px 30px rgba(42,36,32,.14);
+}
+[data-theme="tide"] {
+  --bg: #0A1424; --surface: #122036; --surface-2: #1A2C47; --surface-3: #233857;
+  --line: #24385A; --line-strong: #34507A;
+  --text: #EAF2FB; --text-muted: #A3B5CC; --text-dim: #7F93AE;
+  --volt: #4FD1C5; --blaze: #FF8A65; --cobalt: #8AB4FF; --amber: #F6C760; --grape: #C3A6FF; --flare: #FF7A9A;
+  --accent: #4FD1C5; --on-accent: #06201E; --accent-ink: #4FD1C5;
+}
+[data-theme="ember"] {
+  --bg: #17110E; --surface: #221914; --surface-2: #2E221B; --surface-3: #3A2C23;
+  --line: #3B2C23; --line-strong: #533F32;
+  --text: #F7EDE6; --text-muted: #C2AE9F; --text-dim: #9A8676;
+  --volt: #FF9F43; --blaze: #FF6B6B; --cobalt: #7FB7FF; --amber: #E9D36A; --grape: #D3A6FF; --flare: #FF6B8E;
+  --accent: #FF9F43; --on-accent: #1A0F06; --accent-ink: #FFB36B;
+}
+[data-theme="bloom"] {
+  --bg: #FBF1F2; --surface: #FFFFFF; --surface-2: #F4E2E5; --surface-3: #ECD3D8;
+  --line: #EBD3D8; --line-strong: #D3AEB6;
+  --text: #2B1D22; --text-muted: #6A555C; --text-dim: #85707A;
+  --volt: #F07AA8; --blaze: #F08A4B; --cobalt: #5B9BEA; --amber: #E8B23A; --grape: #B48CF0; --flare: #C2185B;
+  --accent: #C2185B; --on-accent: #FFFFFF; --accent-ink: #A3134C;
+  --shadow-1: 0 1px 2px rgba(43,29,34,.08); --shadow-2: 0 8px 24px rgba(43,29,34,.1); --shadow-pop: 0 10px 30px rgba(43,29,34,.14);
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -1964,7 +1997,7 @@ a.btn {
   .search-sheet { border-radius: var(--r-xl); border-bottom: 1px solid var(--line); margin-bottom: 4dvh; height: 80dvh; }
 }
 /* Phones: search and settings only; the theme switch lives in Settings. */
-@media (max-width: 599px) { .header-theme { display: none; } }
+
 
 /* ---- v2: Lists — collections and habits ---- */
 .sticker[data-type="collection"] { --sticker-color: var(--type-note); }
@@ -2046,3 +2079,35 @@ a.btn {
 }
 .reflect-input { min-height: 96px; resize: vertical; line-height: 1.45; padding-block: var(--s3); font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .reflect-bar > span { transition: none; } }
+
+/* ---- v3: theme picker, inbox, sort deck, quick capture, plan tray ---- */
+.theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+@media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.theme-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); min-height: 96px; border-radius: var(--r-lg);
+  border: 2px solid var(--line); text-align: left; font: inherit; cursor: pointer; }
+.theme-card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.theme-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.theme-dots { display: flex; gap: 6px; }
+.theme-dots span { width: 20px; height: 20px; border-radius: 50%; }
+.inbox-card { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 64px; padding: var(--s3) var(--s4);
+  border: 0; border-radius: var(--r-lg); background: var(--accent); color: var(--on-accent); font: inherit; text-align: left; cursor: pointer; }
+.inbox-card-count { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; }
+.sort-card { padding: var(--s5); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-1); }
+.sort-text { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.2; margin: var(--s1) 0; overflow-wrap: anywhere; }
+.pill-row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.pill { min-height: 44px; padding: 0 var(--s4); border-radius: var(--r-pill); border: 1px solid var(--line-strong);
+  background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.parse-chips { display: flex; flex-wrap: wrap; gap: var(--s2); min-height: 0; }
+.parse-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s2) 0 var(--s3);
+  border-radius: var(--r-pill); background: var(--surface-2); color: var(--text); border: 0; font: inherit; font-size: var(--fs-meta); cursor: pointer; }
+.plan-tray { display: flex; gap: var(--s2); overflow-x: auto; padding-bottom: var(--s1); scrollbar-width: none; }
+.plan-tray .pill { flex: none; }
+.agenda-slot[data-placing="true"] { outline: 2px dashed var(--accent); outline-offset: -4px; }
+.bulk-bar { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3);
+  border-radius: var(--r-lg); background: var(--surface-3); box-shadow: var(--shadow-2); }
+.select-box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line-strong); background: transparent; flex: none; cursor: pointer; }
+.select-box[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .sort-card { animation: sort-in .22s ease-out; } }
+@keyframes sort-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

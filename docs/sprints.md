@@ -57,7 +57,7 @@ See `docs/PRD-v3.md`. Estimates are estimates (one focused session each).
 - No data loss: schema migration is tested both ways (v4 file loads in v5; export/import round-trips).
 - New pure logic (parser, inbox, slot finder) gets unit tests that cover edge cases (no date, past date, ambiguous "fri").
 
-## S12: Themes and Settings → Appearance
+## S12: Themes and Settings → Appearance ✅
 - Token sets for Paper, Tide, Ember and Bloom plus Auto; `THEMES` grows; theme picker grid in Settings; remove the header toggle.
 - `lib/themes.js` contrast checker + tests.
 

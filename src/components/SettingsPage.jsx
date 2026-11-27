@@ -2,6 +2,7 @@ import { JournalData } from "./JournalData";
 import { StoragePanel } from "./StoragePanel";
 import { RemindersPanel } from "./RemindersPanel";
 import { ENTRY_TYPES, SIGNIFIERS } from "../lib/model";
+import { THEME_LIST } from "../lib/themes";
 
 export function SettingsPage({ entries, blocks, version, onImport, onExported, theme, onSetTheme, onReplayTour, reminders }) {
   return (
@@ -13,19 +14,25 @@ export function SettingsPage({ entries, blocks, version, onImport, onExported, t
 
       <div className="panel stack gap-2">
         <h3 style={{ fontSize: "var(--fs-title)" }}>Appearance</h3>
-        <div className="setting-row">
-          <div className="stack gap-1">
-            <span style={{ fontWeight: 600 }}>Theme</span>
-            <span className="meta">Night is the default. Your choice is kept on this device.</span>
-          </div>
-        </div>
-        <div className="seg" role="tablist" aria-label="Theme">
-          {[
-            ["night", "Night"],
-            ["day", "Day"],
-          ].map(([id, label]) => (
-            <button key={id} role="tab" className="seg-item" aria-selected={theme === id} onClick={() => onSetTheme(id)}>
-              {label}
+        <p className="meta">Pick a look. Auto follows your phone's light or dark setting. Kept on this device.</p>
+        <div className="theme-grid" role="radiogroup" aria-label="Theme">
+          {THEME_LIST.map((t) => (
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={theme === t.id}
+              className="theme-card"
+              data-theme={t.id === "auto" ? undefined : t.id}
+              style={{ background: "var(--bg)", color: "var(--text)" }}
+              onClick={() => onSetTheme(t.id)}
+            >
+              <span className="theme-dots" aria-hidden="true">
+                {(t.dots ?? ["#0B0B0F", "#F6F4EE", "#C9F94E", "#A8DE1E"]).map((c) => (
+                  <span key={c} style={{ background: c, boxShadow: "inset 0 0 0 1px rgba(127,127,127,.4)" }} />
+                ))}
+              </span>
+              <strong>{t.label}</strong>
+              <span style={{ fontSize: "var(--fs-meta)", color: "var(--text-muted)" }}>{t.note}</span>
             </button>
           ))}
         </div>

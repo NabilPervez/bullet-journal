@@ -52,7 +52,7 @@ export default function App() {
   const [searching, setSearching] = useState(false);
   const [restoredNotice, setRestoredNotice] = useState(false);
   const compact = useIsCompact();
-  const { theme, setTheme, toggle: toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { showTour, finish: finishTour, replay: replayTour } = useOnboarding();
   // Re-renders every view when the date changes under an open app.
   const today = useToday();
@@ -262,8 +262,6 @@ export default function App() {
           backupDue={backupDue}
           onExport={() => setView("settings")}
           onSnoozeBackup={handleSnoozeBackup}
-          theme={theme}
-          onToggleTheme={toggleTheme}
           onOpenSettings={() => setView("settings")}
           settingsOpen={view === "settings"}
           onSearch={() => setSearching(true)}

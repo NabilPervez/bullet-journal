@@ -6,7 +6,7 @@ export function Header({
   backupDue,
   onExport,
   onSnoozeBackup,
-  theme, onToggleTheme, onOpenSettings, settingsOpen, onSearch }) {
+  onOpenSettings, settingsOpen, onSearch }) {
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   // Two different failures, two different messages. The old banner blamed the
@@ -40,14 +40,6 @@ export function Header({
           style={settingsOpen ? { background: "var(--accent)", color: "var(--on-accent)" } : undefined}
         >
           ⚙
-        </button>
-        <button
-          className="icon-btn header-theme"
-          onClick={onToggleTheme}
-          aria-label={theme === "night" ? "Switch to day theme" : "Switch to night theme"}
-          title={theme === "night" ? "Day" : "Night"}
-        >
-          {theme === "night" ? "☀" : "☾"}
         </button>
       </div>
 

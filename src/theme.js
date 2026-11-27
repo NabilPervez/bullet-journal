@@ -28,5 +28,5 @@ export const fontDisplay = "var(--font-display)";
 export const fontBody = "var(--font-ui)";
 export const fontMono = "var(--font-mono)";
 
-export const THEMES = ["night", "day"];
+export { THEME_IDS as THEMES } from "./lib/themes";
 export const THEME_KEY = "marginalia:theme";

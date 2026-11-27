@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { EntryComposer } from "./EntryComposer";
 import { EntryRow } from "./EntryRow";
+import { MigrationReview } from "./MigrationReview";
 import { countByType, ENTRY_TYPES } from "../lib/model";
 import { groupForDay, HORIZONS } from "../lib/ordering";
 import { formatDateShort, toISODate } from "../lib/dates";
@@ -11,6 +12,7 @@ export function Journal({
   toggleEntryDone,
   deleteEntry,
   updateEntry,
+  dropEntry,
   draggingEntryId,
   onStartDrag,
   onSchedule,
@@ -51,6 +53,10 @@ export function Journal({
       {/* On a phone the composer lives in the capture sheet instead, within
           reach of a thumb. */}
       {showComposer && <EntryComposer addEntry={addEntry} />}
+
+      {dropEntry && (
+        <MigrationReview entries={entries} today={today} updateEntry={updateEntry} dropEntry={dropEntry} />
+      )}
 
       {entries.length === 0 && (
         <div className="empty">

@@ -14,6 +14,7 @@ export function DailyLogPage({
   toggleEntryDone,
   deleteEntry,
   updateEntry,
+  dropEntry,
   scheduleEntry,
   unscheduleBlock,
   resizeBlock,
@@ -50,6 +51,7 @@ export function DailyLogPage({
       toggleEntryDone={toggleEntryDone}
       deleteEntry={deleteEntry}
       updateEntry={updateEntry}
+      dropEntry={dropEntry}
       draggingEntryId={drag?.payload?.kind === "entry" ? drag.payload.entry.id : null}
       onStartDrag={compact ? undefined : startEntryDrag}
       onSchedule={setPickerEntry}

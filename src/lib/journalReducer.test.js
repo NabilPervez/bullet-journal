@@ -310,3 +310,16 @@ describe("repeating checklists", () => {
     ]);
   });
 });
+
+describe("drop-entry", () => {
+  it("closes an entry as dropped without spawning, and reopening clears it", async () => {
+    const { journalReducer } = await import("./journalReducer");
+    const entry = { id: "x", type: "task", text: "Old thing", done: false, dueDate: "2026-11-01", repeat: { every: 1, unit: "week" }, subtasks: [] };
+    let state = { entries: [entry], blocks: [], status: "ready" };
+    state = journalReducer(state, { type: "drop-entry", id: "x", now: 1 });
+    expect(state.entries).toHaveLength(1);
+    expect(state.entries[0]).toMatchObject({ done: true, dropped: true });
+    state = journalReducer(state, { type: "toggle-done", id: "x", today: "2026-11-26", now: 2 });
+    expect(state.entries[0]).toMatchObject({ done: false, dropped: false });
+  });
+});

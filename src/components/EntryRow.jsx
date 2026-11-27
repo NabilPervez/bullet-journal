@@ -255,7 +255,7 @@ export function EntryRow({ entry, onToggle, onDelete, onSave, isDragging, onStar
               </span>
             )}
             <span className="entry-text" data-done={entry.done ? "true" : "false"}>{entry.text}</span>
-            {entry.done && <span className="stamp">Done</span>}
+            {entry.done && <span className="stamp">{entry.dropped ? "Dropped" : "Done"}</span>}
           </div>
 
           <div className="row gap-2 wrap">

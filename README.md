@@ -130,6 +130,14 @@ right to complete and left to delete — a deletion always offers an undo for fi
 Once it's there: drag the block to move it, drag its bottom edge to change the length (it snaps to
 15 minutes), or focus it and use the arrow keys — Delete takes it off the calendar.
 
+**Migrate.** When open tasks, goals or lists are past their due date, Today shows a **From earlier**
+card. Open it and give each one a decision: **› Today** carries it forward, **‹ Date** reschedules it,
+**Drop** strikes it through and keeps it in the record (dropping never writes a repeat's next
+occurrence). Each row counts how often it has been moved. *Move all to today* clears the lot.
+
+**Search.** The magnifier in the header searches every entry, including sub-tasks, stores and places.
+Results are grouped by month; tap one to open that month.
+
 **Review.** At the end of a month, open Future. *Ahead* shows what's still coming; *Logged* shows
 what each month contained. Anything still open is a decision: do it, schedule it, or let it go.
 
@@ -199,6 +207,12 @@ src/
     recurrence.js      repeat rules, interval maths, and the next occurrence
     journalReducer.js  every change to the journal, in one place
     migrations.js      schema version and upgrades
+    migration.js       overdue review: carry, reschedule, drop
+    reminders.js       when a reminder fires; ring / missed / next
+    reminderStore.js   reminder settings, fired and snoozed bookkeeping
+    alarmSound.js      synthesised alarm chime
+    persist.js         persistent-storage request and usage
+    search.js          full-text search over entries
     storage.js         localStorage read/write
     transfer.js        export and import
   hooks/               drag, swipe, viewport tier, theme, onboarding

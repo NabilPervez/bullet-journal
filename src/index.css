@@ -1915,3 +1915,53 @@ a.btn {
   line-height: 1.35;
 }
 .app-header > .notice > span { flex: 1 1 180px; }
+
+/* ---- v2: migration review, search ---- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.migrate { border-color: color-mix(in srgb, var(--flare) 55%, var(--line)); }
+.migrate-head {
+  display: flex; align-items: center; gap: var(--s3);
+  width: 100%; min-height: 48px; padding: 0;
+  background: none; border: none; color: inherit; font: inherit; cursor: pointer;
+}
+.migrate-count {
+  flex: none; display: grid; place-items: center;
+  min-width: 40px; height: 40px; padding: 0 8px; border-radius: 999px;
+  background: var(--flare); color: #fff; font-weight: 800;
+}
+.migrate-chevron { font-size: 18px; color: var(--muted, inherit); }
+.migrate-row {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s3);
+}
+.migrate-glyph { font-weight: 800; }
+.migrate-text { font-weight: 600; overflow-wrap: anywhere; }
+.migrate-actions { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: var(--s2); margin-top: var(--s2); }
+.migrate-actions .btn { min-height: 48px; padding-inline: var(--s2); }
+
+.search-sheet {
+  height: 92dvh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-top: calc(var(--s4));
+}
+.search-results { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--s4); padding-bottom: var(--s4); }
+.search-hint { text-align: center; margin-top: var(--s6, 32px); }
+.search-hit {
+  display: flex; align-items: center; gap: var(--s3);
+  width: 100%; min-height: 56px; padding: var(--s2) var(--s3);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg);
+  color: inherit; font: inherit; cursor: pointer;
+}
+.search-hit:active { transform: scale(0.985); }
+.search-hit .entry-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 900px) {
+  .search-sheet { border-radius: var(--r-xl); border-bottom: 1px solid var(--line); margin-bottom: 4dvh; height: 80dvh; }
+}
+/* Phones: search and settings only; the theme switch lives in Settings. */
+@media (max-width: 599px) { .header-theme { display: none; } }

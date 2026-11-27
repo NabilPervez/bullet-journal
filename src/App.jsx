@@ -20,6 +20,7 @@ import { SettingsPage } from "./components/SettingsPage";
 import { Onboarding } from "./components/Onboarding";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { AlarmSheet } from "./components/AlarmSheet";
+import { SearchSheet } from "./components/SearchSheet";
 import { useReminders } from "./hooks/useReminders";
 import { ReminderContext } from "./hooks/reminderContext";
 import { requestPersist } from "./lib/persist";
@@ -46,6 +47,7 @@ export default function App() {
   );
   const [monthOffset, setMonthOffset] = useState(0);
   const [capturing, setCapturing] = useState(false);
+  const [searching, setSearching] = useState(false);
   const compact = useIsCompact();
   const { theme, setTheme, toggle: toggleTheme } = useTheme();
   const { showTour, finish: finishTour, replay: replayTour } = useOnboarding();
@@ -164,6 +166,10 @@ export default function App() {
     });
   }, []);
 
+  const dropEntry = useCallback((entry) => {
+    dispatch({ type: "drop-entry", id: entry.id, now: Date.now() });
+  }, []);
+
   const deleteEntry = useCallback((entry) => {
     dispatch({ type: "delete-entry", id: entry.id });
   }, []);
@@ -242,6 +248,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onOpenSettings={() => setView("settings")}
           settingsOpen={view === "settings"}
+          onSearch={() => setSearching(true)}
         />
         <main className="page">
           <div className="page-turn" key={view}>
@@ -293,6 +300,7 @@ export default function App() {
               toggleEntryDone={toggleEntryDone}
               deleteEntry={deleteEntry}
               updateEntry={updateEntry}
+              dropEntry={dropEntry}
               scheduleEntry={scheduleEntry}
               unscheduleBlock={unscheduleBlock}
               resizeBlock={resizeBlock}
@@ -303,10 +311,11 @@ export default function App() {
         </main>
       </div>
       {/* Capture, in the thumb arc, from any log. */}
-      {compact && view !== "index" && view !== "settings" && !capturing && !showTour && (
+      {compact && view !== "index" && view !== "settings" && !capturing && !searching && !showTour && (
         <CaptureButton onOpen={() => setCapturing(true)} />
       )}
       {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}
+      {searching && <SearchSheet entries={entries} onClose={() => setSearching(false)} onJumpToMonth={jumpToMonth} />}
       <UpdatePrompt />
       <UndoToast undo={undo} onUndo={undoLast} onDismiss={dismissUndo} />
       {showTour && <Onboarding onDone={finishTour} />}

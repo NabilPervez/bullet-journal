@@ -154,7 +154,7 @@ function reduce(state, action) {
         const removeChild = child && !child.done && !child.spawnedId;
         const entries = state.entries
           .filter((e) => !(removeChild && e.id === child.id))
-          .map((e) => (e.id === entry.id ? { ...e, done: false, completedAt: null, spawnedId: removeChild ? null : e.spawnedId } : e));
+          .map((e) => (e.id === entry.id ? { ...e, done: false, dropped: false, completedAt: null, spawnedId: removeChild ? null : e.spawnedId } : e));
         const blocks = removeChild ? state.blocks.filter((b) => b.entryId !== child.id) : state.blocks;
         return { ...state, entries, blocks };
       }
@@ -204,6 +204,15 @@ function reduce(state, action) {
       }
 
       return { ...state, entries, blocks, undo: snapshot(state, label) };
+    }
+
+    // Letting something go: closed and struck through, kept in the record,
+    // and — unlike completing — it never writes the next occurrence.
+    case "drop-entry": {
+      const entry = state.entries.find((e) => e.id === action.id);
+      if (!entry || entry.done) return state;
+      const entries = replaceEntry(state.entries, entry.id, (e) => ({ ...e, done: true, dropped: true, completedAt: action.now ?? null }));
+      return { ...state, entries, undo: snapshot(state, `Dropped "${entry.text}"`) };
     }
 
     case "delete-entry": {

@@ -6,7 +6,7 @@ export function Header({
   backupDue,
   onExport,
   onSnoozeBackup,
-  theme, onToggleTheme, onOpenSettings, settingsOpen }) {
+  theme, onToggleTheme, onOpenSettings, settingsOpen, onSearch }) {
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   // Two different failures, two different messages. The old banner blamed the
@@ -27,6 +27,10 @@ export function Header({
       </div>
 
       <div className="row gap-2">
+        <button className="icon-btn" onClick={onSearch} aria-label="Search the journal" title="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+            strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        </button>
         <button
           className="icon-btn"
           onClick={onOpenSettings}
@@ -38,7 +42,7 @@ export function Header({
           ⚙
         </button>
         <button
-          className="icon-btn"
+          className="icon-btn header-theme"
           onClick={onToggleTheme}
           aria-label={theme === "night" ? "Switch to day theme" : "Switch to night theme"}
           title={theme === "night" ? "Day" : "Night"}

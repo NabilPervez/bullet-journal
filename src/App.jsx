@@ -18,6 +18,8 @@ import { WeeklyLogPage } from "./components/WeeklyLogPage";
 import { DailyLogPage } from "./components/DailyLogPage";
 import { SettingsPage } from "./components/SettingsPage";
 import { Onboarding } from "./components/Onboarding";
+import { UpdatePrompt } from "./components/UpdatePrompt";
+import { requestPersist } from "./lib/persist";
 import { useIsCompact } from "./hooks/useViewport";
 import { useTheme } from "./hooks/useTheme";
 import { useOnboarding } from "./hooks/useOnboarding";
@@ -92,6 +94,7 @@ export default function App() {
   }, [view]);
 
   const saveTimer = useRef(null);
+  const persistAsked = useRef(false);
   useEffect(() => {
     if (status !== "ready") return undefined;
 
@@ -99,6 +102,11 @@ export default function App() {
     saveTimer.current = setTimeout(() => {
       const result = saveJournal({ entries, blocks, version: version || SCHEMA_VERSION });
       dispatch(result.ok ? { type: "save-ok" } : { type: "save-failed", error: result.error });
+      // Once there is something worth keeping, ask the browser to keep it.
+      if (result.ok && entries.length > 0 && !persistAsked.current) {
+        persistAsked.current = true;
+        requestPersist();
+      }
     }, SAVE_DEBOUNCE_MS);
 
     return () => clearTimeout(saveTimer.current);
@@ -291,6 +299,7 @@ export default function App() {
         <CaptureButton onOpen={() => setCapturing(true)} />
       )}
       {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}
+      <UpdatePrompt />
       <UndoToast undo={undo} onUndo={undoLast} onDismiss={dismissUndo} />
       {showTour && <Onboarding onDone={finishTour} />}
     </div>

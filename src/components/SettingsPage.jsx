@@ -1,4 +1,5 @@
 import { JournalData } from "./JournalData";
+import { StoragePanel } from "./StoragePanel";
 import { ENTRY_TYPES, SIGNIFIERS } from "../lib/model";
 
 export function SettingsPage({ entries, blocks, version, onImport, onExported, theme, onSetTheme, onReplayTour }) {
@@ -32,6 +33,7 @@ export function SettingsPage({ entries, blocks, version, onImport, onExported, t
       {/* Moved here from the Index, where it sat under the months and had
           nothing to do with finding an entry. */}
       <JournalData entries={entries} blocks={blocks} version={version} onImport={onImport} onExported={onExported} />
+      <StoragePanel />
 
       <div className="panel stack gap-3">
         <h3 style={{ fontSize: "var(--fs-title)" }}>The notation</h3>

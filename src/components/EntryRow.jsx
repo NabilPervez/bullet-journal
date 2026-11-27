@@ -6,6 +6,9 @@ import { hasChecklist, subtaskProgress } from "../lib/subtasks";
 import { formatDateShort, formatTimeShort } from "../lib/dates";
 import { anchorRepeat, describeRepeat } from "../lib/recurrence";
 import { RepeatPicker } from "./RepeatPicker";
+import { ReminderPicker } from "./ReminderPicker";
+import { useReminderPrefs } from "../hooks/reminderContext";
+import { describeLead } from "../lib/reminders";
 import { Checklist } from "./Checklist";
 import { StorePicker } from "./StorePicker";
 
@@ -30,6 +33,8 @@ export function EntryRow({ entry, onToggle, onDelete, onSave, isDragging, onStar
   });
   const revealed = Math.abs(offset) >= SWIPE_THRESHOLD_PX;
 
+  const { prefs: remindPrefs, enable: enableReminders } = useReminderPrefs();
+
   function startEdit() {
     setDraft(toDraft(entry));
     setIsEditing(true);
@@ -50,6 +55,7 @@ export function EntryRow({ entry, onToggle, onDelete, onSave, isDragging, onStar
       eventDate: entry.type === "event" ? draft.eventDate || null : entry.eventDate,
       eventTime: entry.type === "event" ? draft.eventTime || null : entry.eventTime,
       eventLocation: entry.type === "event" ? draft.eventLocation || null : entry.eventLocation,
+      remind: entry.type === "note" ? null : draft.remind,
       repeat: draft.repeat
         ? anchorRepeat(draft.repeat, entry.type === "event" ? draft.eventDate : draft.dueDate)
         : null,
@@ -64,6 +70,10 @@ export function EntryRow({ entry, onToggle, onDelete, onSave, isDragging, onStar
   if (entry.type === "event" && entry.eventLocation) tickets.push(entry.eventLocation);
   if (entry.type === "shopping" && entry.store) tickets.push(`at ${entry.store}`);
   if (hasDueDate(entry.type) && entry.dueDate) tickets.push(`Due ${formatDateShort(entry.dueDate)}`);
+  if (entry.remind && !entry.done && (entry.dueDate || entry.eventDate)) {
+    const timed = entry.type === "event" && entry.eventTime;
+    tickets.push(`⏰ ${timed ? describeLead(entry.remind.lead) : entry.remind.lead === 1440 ? "Day before" : "On the day"}`);
+  }
 
   const subtasks = entry.subtasks ?? [];
   const progress = subtaskProgress(subtasks);
@@ -137,6 +147,17 @@ export function EntryRow({ entry, onToggle, onDelete, onSave, isDragging, onStar
               addLabel={entry.type === "shopping" ? "Add an item to buy" : "Add a sub-task"}
               placeholder={entry.type === "shopping" ? "Add an item, press Enter" : "Add a step, press Enter"}
               idPrefix={`edit-${entry.id}-items`}
+            />
+          )}
+
+          {entry.type !== "note" && (entry.type === "event" ? draft.eventDate : draft.dueDate) && (
+            <ReminderPicker
+              value={draft.remind}
+              onChange={(remind) => setDraft((d) => ({ ...d, remind }))}
+              idPrefix={`edit-${entry.id}`}
+              timed={entry.type === "event" && Boolean(draft.eventTime)}
+              enabled={remindPrefs.enabled}
+              onEnable={enableReminders}
             />
           )}
 
@@ -331,6 +352,7 @@ function toDraft(entry) {
     eventTime: entry.eventTime || "",
     eventLocation: entry.eventLocation || "",
     repeat: entry.repeat || null,
+    remind: entry.remind || null,
     store: entry.store || "",
     subtasks: entry.subtasks ?? [],
   };

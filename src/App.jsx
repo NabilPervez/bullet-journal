@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { isJournalKey, loadJournal, saveJournal } from "./lib/storage";
 import { markExported, needsBackup, readBackupState, snoozeBackup } from "./lib/backup";
 import { migrate, SCHEMA_VERSION } from "./lib/migrations";
@@ -19,6 +19,9 @@ import { DailyLogPage } from "./components/DailyLogPage";
 import { SettingsPage } from "./components/SettingsPage";
 import { Onboarding } from "./components/Onboarding";
 import { UpdatePrompt } from "./components/UpdatePrompt";
+import { AlarmSheet } from "./components/AlarmSheet";
+import { useReminders } from "./hooks/useReminders";
+import { ReminderContext } from "./hooks/reminderContext";
 import { requestPersist } from "./lib/persist";
 import { useIsCompact } from "./hooks/useViewport";
 import { useTheme } from "./hooks/useTheme";
@@ -48,6 +51,8 @@ export default function App() {
   const { showTour, finish: finishTour, replay: replayTour } = useOnboarding();
   // Re-renders every view when the date changes under an open app.
   const today = useToday();
+  const reminders = useReminders(entries);
+  const reminderCtx = useMemo(() => ({ prefs: reminders.prefs, enable: reminders.enable }), [reminders.prefs, reminders.enable]);
   const [backup, setBackup] = useState(readBackupState);
   // Midday of today, not Date.now(): a reminder counted in days doesn't need
   // the clock, and render stays pure.
@@ -137,6 +142,7 @@ export default function App() {
       completedAt: null,
       subtasks: normalizeSubtasks(meta.subtasks),
       store: meta.store?.trim() || null,
+      remind: meta.remind || null,
     };
     dispatch({ type: "add-entry", entry, blockId: uid() });
     return entry;
@@ -220,6 +226,7 @@ export default function App() {
   const pageTitles = { index: "Future", monthly: "Month", weekly: "Week", daily: "Today", settings: "Settings" };
 
   return (
+    <ReminderContext.Provider value={reminderCtx}>
     <div className="app-shell">
       <Nav view={view} onChangeView={setView} />
       <div className="app-main" ref={mainRef}>
@@ -256,6 +263,7 @@ export default function App() {
               theme={theme}
               onSetTheme={setTheme}
               onReplayTour={replayTour}
+              reminders={reminders}
             />
           )}
           {view === "monthly" && (
@@ -302,6 +310,15 @@ export default function App() {
       <UpdatePrompt />
       <UndoToast undo={undo} onUndo={undoLast} onDismiss={dismissUndo} />
       {showTour && <Onboarding onDone={finishTour} />}
+      <AlarmSheet
+        alarms={reminders.alarms}
+        entries={entries}
+        onDone={toggleEntryDone}
+        onSnooze={reminders.snooze}
+        onDismiss={reminders.dismiss}
+        onDismissAll={reminders.dismissAll}
+      />
     </div>
+    </ReminderContext.Provider>
   );
 }

@@ -27,20 +27,6 @@ export function Header({
       </div>
 
       <div className="row gap-2">
-        {notice && (
-          <div role="alert" className="notice">
-            <span>{notice.text}</span>
-            {notice.action === "retry" && (
-              <button className="btn btn-secondary" onClick={onRetrySave}>Retry</button>
-            )}
-            {(notice.action === "export" || notice.action === "backup") && (
-              <button className="btn btn-secondary" onClick={onExport}>Export</button>
-            )}
-            {notice.action === "backup" && (
-              <button className="btn btn-ghost" onClick={onSnoozeBackup}>Later</button>
-            )}
-          </div>
-        )}
         <button
           className="icon-btn"
           onClick={onOpenSettings}
@@ -60,6 +46,21 @@ export function Header({
           {theme === "night" ? "☀" : "☾"}
         </button>
       </div>
+
+      {notice && (
+        <div role="alert" className="notice">
+          <span>{notice.text}</span>
+          {notice.action === "retry" && (
+            <button className="btn btn-secondary" onClick={onRetrySave}>Retry</button>
+          )}
+          {(notice.action === "export" || notice.action === "backup") && (
+            <button className="btn btn-secondary" onClick={onExport}>Export</button>
+          )}
+          {notice.action === "backup" && (
+            <button className="btn btn-ghost" onClick={onSnoozeBackup}>Later</button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

@@ -12,7 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'shortcut-*.png'],
+      includeAssets: ['sw-notify.js', 'favicon.svg', 'apple-touch-icon.png', 'shortcut-*.png'],
       manifest: {
         // A stable identity for the installed app, independent of start_url.
         id: '/',
@@ -43,6 +43,7 @@ export default defineConfig({
         ]
       },
       workbox: {
+        importScripts: ['sw-notify.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         // The privacy page is its own document; don't precache it into the
         // app shell.

@@ -102,7 +102,7 @@ Where things are, starting with what hasn't happened yet.
 - **Logged** — one row per month you've written in, with a breakdown and a way straight to it.
 
 ### Settings
-Behind the ⚙ in the header: theme, your journal's data (export and import), a reminder of the
+Behind the ⚙ in the header: theme, reminders, your journal's data (export and import), storage protection, a reminder of the
 notation, and a way to replay the walkthrough.
 
 ---
@@ -132,6 +132,13 @@ Once it's there: drag the block to move it, drag its bottom edge to change the l
 
 **Review.** At the end of a month, open Future. *Ahead* shows what's still coming; *Logged* shows
 what each month contained. Anything still open is a decision: do it, schedule it, or let it go.
+
+**Get reminded.** Settings → Reminders → turn on, and allow notifications. Any dated entry can carry a
+reminder (*Remind me* in the composer or edit view): timed events from "at the time" to "1 day before",
+untimed tasks and goals on the day (at the hour you choose) or the day before. When one rings you get a
+system notification and an alarm sheet with a chime: *Snooze 10m*, *Mark done* or *Dismiss*. Repeating
+entries carry their reminder forward. There's no server, so reminders fire while the app is open or in
+your recent apps; anything missed while it was closed shows as *Missed* the next time you open it.
 
 **Keep a copy.** Settings → Export JSON gives you the whole journal, and Import brings it back.
 Export Markdown gives you a readable file with tasks as checkboxes. Clearing your browser's site

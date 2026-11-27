@@ -6,6 +6,9 @@ import { hasChecklist } from "../lib/subtasks";
 import { RepeatPicker } from "./RepeatPicker";
 import { Checklist } from "./Checklist";
 import { StorePicker } from "./StorePicker";
+import { ReminderPicker } from "./ReminderPicker";
+import { useReminderPrefs } from "../hooks/reminderContext";
+import { defaultRemind } from "../lib/reminders";
 
 // The old composer crammed four type chips, three signifier chips and a
 // divider onto one shelf, then hid the date fields under it. Here each
@@ -23,6 +26,10 @@ export function EntryComposer({ addEntry, onDone, autoFocus = false, idPrefix = 
   const [store, setStore] = useState("");
   const [subtasks, setSubtasks] = useState([]);
   const [showDetails, setShowDetails] = useState(false);
+  const { prefs, enable } = useReminderPrefs();
+  // undefined = untouched, so the default follows the kind you pick.
+  const [remindChoice, setRemindChoice] = useState(undefined);
+  const remind = remindChoice === undefined ? defaultRemind(prefs, type) : remindChoice;
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -46,6 +53,7 @@ export function EntryComposer({ addEntry, onDone, autoFocus = false, idPrefix = 
     setStore("");
     setSubtasks([]);
     setShowDetails(false);
+    setRemindChoice(undefined);
   }
 
   async function submit(event) {
@@ -63,6 +71,7 @@ export function EntryComposer({ addEntry, onDone, autoFocus = false, idPrefix = 
       eventDate: type === "event" ? eventDate : null,
       eventTime: type === "event" ? eventTime : null,
       eventLocation: type === "event" ? eventLocation : null,
+      remind: isDatedType(type) && (due || eventDate) ? remind : null,
     });
     reset();
     onDone?.();
@@ -226,6 +235,17 @@ export function EntryComposer({ addEntry, onDone, autoFocus = false, idPrefix = 
                 />
               </div>
             )
+          )}
+
+          {isDatedType(type) && (type === "event" ? eventDate : true) && (
+            <ReminderPicker
+              value={remind}
+              onChange={setRemindChoice}
+              idPrefix={idPrefix}
+              timed={type === "event" && Boolean(eventTime)}
+              enabled={prefs.enabled}
+              onEnable={enable}
+            />
           )}
 
           {type === "task" && (

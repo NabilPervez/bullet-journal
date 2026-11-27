@@ -1,8 +1,9 @@
 import { JournalData } from "./JournalData";
 import { StoragePanel } from "./StoragePanel";
+import { RemindersPanel } from "./RemindersPanel";
 import { ENTRY_TYPES, SIGNIFIERS } from "../lib/model";
 
-export function SettingsPage({ entries, blocks, version, onImport, onExported, theme, onSetTheme, onReplayTour }) {
+export function SettingsPage({ entries, blocks, version, onImport, onExported, theme, onSetTheme, onReplayTour, reminders }) {
   return (
     <section aria-label="Settings" className="stack gap-5 page-turn" style={{ maxWidth: 680 }}>
       <div className="stack gap-1">
@@ -29,6 +30,8 @@ export function SettingsPage({ entries, blocks, version, onImport, onExported, t
           ))}
         </div>
       </div>
+
+      <RemindersPanel reminders={reminders} />
 
       {/* Moved here from the Index, where it sat under the months and had
           nothing to do with finding an entry. */}

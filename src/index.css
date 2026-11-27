@@ -1824,3 +1824,94 @@ a.btn {
 }
 .status-dot.is-ok { background: var(--ok, #3ddc97); }
 .status-dot.is-warn { background: var(--flare); }
+
+/* ---- v2: reminders ---- */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  cursor: pointer;
+  /* 48px hit area around a 32px track */
+  outline-offset: 3px;
+}
+.switch::before { content: ""; position: absolute; inset: -8px -2px; }
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.switch.is-on { background: var(--accent); border-color: var(--accent); }
+.switch.is-on .switch-knob { transform: translateX(24px); background: var(--on-accent); }
+
+.alarm-scrim { z-index: 60; }
+.alarm-sheet { padding-top: var(--s3); }
+.alarm-list { list-style: none; margin: var(--s3) 0 0; padding: 0; }
+.alarm-card {
+  --card-color: var(--accent);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--card-color);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  padding: var(--s3) var(--s4) var(--s4);
+}
+.alarm-card[data-type="event"] { --card-color: var(--type-event); }
+.alarm-card[data-type="task"] { --card-color: var(--type-task, var(--accent)); }
+.alarm-card[data-type="goal"] { --card-color: var(--type-goal, var(--accent)); }
+.alarm-card[data-type="shopping"] { --card-color: var(--type-shopping, var(--accent)); }
+.alarm-card[data-missed] { opacity: 0.85; border-left-style: dashed; }
+.alarm-text {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: var(--s1) 0 var(--s3);
+  overflow-wrap: anywhere;
+}
+/* Two equal buttons in the thumb zone; stacked on the narrowest phones. */
+.alarm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.alarm-actions > :only-child { grid-column: 1 / -1; }
+.alarm-actions .btn { min-height: 52px; }
+@media (max-width: 340px) { .alarm-actions { grid-template-columns: 1fr; } }
+.alarm-bell { display: inline-block; margin-right: 6px; animation: alarm-ring 1.2s ease-in-out infinite; }
+@keyframes alarm-ring {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alarm-bell { animation: none; }
+  .switch-knob { transition: none; }
+}
+
+/* The notice gets its own full-width line under the title, so a long message
+   never crushes the header on a 360px phone. */
+.app-header { flex-wrap: wrap; }
+.app-header > .notice {
+  flex: 1 0 100%;
+  order: 3;
+  border-radius: var(--r-lg);
+  flex-wrap: wrap;
+  line-height: 1.35;
+}
+.app-header > .notice > span { flex: 1 1 180px; }

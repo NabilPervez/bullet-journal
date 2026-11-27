@@ -3,8 +3,9 @@ import { daysInMonthCount, formatDateShort, formatTimeShort, getMonthInfo, isoFo
 import { ENTRY_TYPES, hasDueDate } from "../lib/model";
 import { projectionsBetween } from "../lib/projection";
 import { describeRepeat } from "../lib/recurrence";
+import { ReflectionPanel } from "./ReflectionPanel";
 
-export function MonthlyLogPage({ entries, addEntry, toggleEntryDone, deleteEntry, monthOffset, setMonthOffset }) {
+export function MonthlyLogPage({ entries, allEntries = entries, updateEntry, addEntry, toggleEntryDone, deleteEntry, monthOffset, setMonthOffset }) {
   const info = getMonthInfo(monthOffset);
   const numDays = daysInMonthCount(info.year, info.monthIndex);
   const days = Array.from({ length: numDays }, (_, i) => i + 1);
@@ -14,6 +15,7 @@ export function MonthlyLogPage({ entries, addEntry, toggleEntryDone, deleteEntry
   const [openDay, setOpenDay] = useState(null);
   const [dayDraft, setDayDraft] = useState({ text: "", type: "event", time: "" });
   const [dumpText, setDumpText] = useState("");
+  const [pane, setPane] = useState("days");
 
   // Where repeating entries will land this month, shown alongside the real
   // ones so a monthly cadence is visible before it happens.
@@ -61,6 +63,22 @@ export function MonthlyLogPage({ entries, addEntry, toggleEntryDone, deleteEntry
         </div>
       </div>
 
+      <div className="seg" role="tablist" aria-label="Month view">
+        {[["days", "Days"], ["reflect", "Reflect"]].map(([id, label]) => (
+          <button key={id} role="tab" className="seg-item" aria-selected={pane === id} onClick={() => setPane(id)}>{label}</button>
+        ))}
+      </div>
+
+      {pane === "reflect" ? (
+        <ReflectionPanel
+          key={info.key}
+          entries={allEntries}
+          monthKey={info.key}
+          monthLabel={info.label}
+          addEntry={addEntry}
+          updateEntry={updateEntry}
+        />
+      ) : (
       <div className="grid-monthly">
         {/* Days down the margin, each one a stamp. */}
         <div className="month-list">
@@ -198,6 +216,7 @@ export function MonthlyLogPage({ entries, addEntry, toggleEntryDone, deleteEntry
           )}
         </div>
       </div>
+      )}
     </section>
   );
 }

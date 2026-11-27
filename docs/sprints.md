@@ -38,5 +38,9 @@
 - Fifth nav tab **Lists** with Collections | Habits segments; habit week strip, streak, 30-day rate.
 - `lib/habits.js` + tests; search covers lists.
 
+## S11 — Monthly reflection ✅
+- Month gets Days | Reflect. Reflect: month stats, habit rates, last month's focus, three prompts.
+- `reflection` page type (one per month, `month` + `answers`), autosaved; `lib/reflection.js` + tests.
+
 ## Later
-Monthly reflection, sync.
+Sync across devices.

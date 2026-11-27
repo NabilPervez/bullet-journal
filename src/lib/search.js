@@ -12,6 +12,7 @@ function haystack(entry) {
     entry.store,
     entry.eventLocation,
     ...(entry.subtasks ?? []).map((s) => s.text),
+    ...Object.values(entry.answers ?? {}),
   ].filter(Boolean).join(" "));
 }
 

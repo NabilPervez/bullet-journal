@@ -144,6 +144,11 @@ occurrence). Each row counts how often it has been moved. *Move all to today* cl
 **Search.** The magnifier in the header searches every entry, including sub-tasks, stores and places.
 Results are grouped by month; tap one to open that month.
 
+**Reflect.** Month → **Reflect** shows the month in numbers (done, dropped, open, events, how often
+things were carried forward, and each habit's days kept) and asks three questions: what went well, what
+you'd change, and your focus for next month. Answers save as you type, one reflection per month, and
+next month's Reflect opens with the focus you set. Search covers reflections too.
+
 **Review.** At the end of a month, open Future. *Ahead* shows what's still coming; *Logged* shows
 what each month contained. Anything still open is a decision: do it, schedule it, or let it go.
 
@@ -221,6 +226,7 @@ src/
     persist.js         persistent-storage request and usage
     search.js          full-text search over entries
     habits.js          habit check-ins, streaks and rates
+    reflection.js      monthly summary, prompts and lookup
     mirror.js          IndexedDB backup copy of the journal
     storage.js         localStorage read/write
     transfer.js        export and import

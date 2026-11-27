@@ -2026,3 +2026,23 @@ a.btn {
 .habit-week, .habit-grid { gap: 4px; }
 .habit-week > li, .habit-grid > * { min-width: 0; }
 .habit-cell { min-height: 0; font-size: 12px; }
+
+/* ---- v2: monthly reflection ---- */
+.reflect-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.reflect-stat {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: var(--s3) var(--s2); border-radius: var(--r-lg);
+  background: var(--surface-2); border: 1px solid var(--line); text-align: center;
+}
+.reflect-stat strong { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.reflect-stat .meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reflect-bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.reflect-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 0.3s ease; }
+.reflect-focus {
+  border-left: 4px solid var(--accent);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md, 10px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.reflect-input { min-height: 96px; resize: vertical; line-height: 1.45; padding-block: var(--s3); font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .reflect-bar > span { transition: none; } }

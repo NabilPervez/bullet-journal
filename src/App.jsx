@@ -161,6 +161,8 @@ export default function App() {
       store: meta.store?.trim() || null,
       remind: meta.remind || null,
       checkins: [],
+      // Type-specific fields (a reflection's month and answers).
+      ...(meta.extra ?? {}),
     };
     dispatch({ type: "add-entry", entry, blockId: uid() });
     return entry;
@@ -295,6 +297,8 @@ export default function App() {
           {view === "monthly" && (
             <MonthlyLogPage
               entries={logEntries}
+              allEntries={entries}
+              updateEntry={updateEntry}
               addEntry={addEntry}
               toggleEntryDone={toggleEntryDone}
               deleteEntry={deleteEntry}

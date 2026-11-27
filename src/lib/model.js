@@ -19,6 +19,8 @@ export const ENTRY_TYPES = {
 export const PAGE_TYPES = {
   collection: { glyph: "≡", label: "Collection", plural: "collections" },
   habit: { glyph: "◉", label: "Habit", plural: "habits" },
+  // One per month: answers to the review prompts, keyed by month (YYYY-MM).
+  reflection: { glyph: "✎", label: "Reflection", plural: "reflections" },
 };
 
 export const ALL_TYPES = { ...ENTRY_TYPES, ...PAGE_TYPES };

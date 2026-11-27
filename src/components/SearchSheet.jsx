@@ -56,7 +56,7 @@ export function SearchSheet({ entries, onClose, onJumpToMonth, onOpenLists }) {
                     {group.items.map((entry) => (
                       <li key={entry.id}>
                         <button className="search-hit" data-type={entry.type}
-                          onClick={() => { if (isPageType(entry.type)) onOpenLists(); else onJumpToMonth(group.key); onClose(); }}>
+                          onClick={() => { if (entry.type === "reflection") onJumpToMonth(entry.month); else if (isPageType(entry.type)) onOpenLists(); else onJumpToMonth(group.key); onClose(); }}>
                           <span className="sticker sticker-sm sticker-static" data-type={entry.type} aria-hidden="true">
                             {ALL_TYPES[entry.type]?.glyph}
                           </span>

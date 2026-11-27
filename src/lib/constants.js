@@ -8,3 +8,4 @@ export const ROW_HEIGHT_COMPACT = 44;
 export const DEFAULT_EVENT_DURATION = SLOT_MINUTES;
 // Blocks resize in quarter hours even though the grid rules every half.
 export const RESIZE_SNAP_MINUTES = 15;
+export const PLAN_VIEWS = ["planday", "weekly", "monthly", "index"];

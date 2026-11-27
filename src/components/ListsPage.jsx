@@ -19,7 +19,7 @@ export function ListsPage({ entries, addEntry, updateEntry, deleteEntry, initial
       </div>
       <div className="lists-columns">
         <div className="stack gap-3" data-active={tab === "collections" || undefined}>
-          <Collections items={collections} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} />
+          <Collections items={collections} entries={entries} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} />
         </div>
         <div className="stack gap-3" data-active={tab === "habits" || undefined}>
           <Habits items={habits} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} />
@@ -46,7 +46,7 @@ function NewItem({ label, placeholder, onAdd, idPrefix }) {
   );
 }
 
-function Collections({ items, addEntry, updateEntry, deleteEntry }) {
+function Collections({ items, entries, addEntry, updateEntry, deleteEntry }) {
   const [openId, setOpenId] = useState(null);
   return (
     <>
@@ -60,19 +60,34 @@ function Collections({ items, addEntry, updateEntry, deleteEntry }) {
       )}
       {items.map((c) => {
         const done = c.subtasks.filter((s) => s.done).length;
+        const filed = entries.filter((e) => e.listId === c.id && !e.done);
         const open = openId === c.id;
         return (
           <article key={c.id} className="panel list-card">
             <button type="button" className="list-head" aria-expanded={open} onClick={() => setOpenId(open ? null : c.id)}>
               <span className="sticker sticker-sm sticker-static" data-type="collection" aria-hidden="true">≡</span>
               <span className="grow list-title">{c.text}</span>
-              <span className="meta">{c.subtasks.length ? `${done}/${c.subtasks.length}` : "Empty"}</span>
+              <span className="meta">{c.subtasks.length ? `${done}/${c.subtasks.length}` : filed.length ? "" : "Empty"}{filed.length ? ` · ${filed.length} filed` : ""}</span>
               <span aria-hidden="true" className="meta">{open ? "▴" : "▾"}</span>
             </button>
             {open && (
               <div className="stack gap-3" style={{ marginTop: "var(--s3)" }}>
                 <Checklist items={c.subtasks} onChange={(list) => updateEntry(c, { subtasks: list })}
                   label="Items" addLabel="Add an item" placeholder="Add an item, press Enter" idPrefix={`col-${c.id}`} />
+                {filed.length > 0 && (
+                  <div className="stack gap-2">
+                    <p className="eyebrow">Filed here</p>
+                    <ul className="stack gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                      {filed.map((e) => (
+                        <li key={e.id} className="row gap-2">
+                          <span className="sticker sticker-sm sticker-static" data-type={e.type} aria-hidden="true">•</span>
+                          <span className="grow">{e.text}</span>
+                          <span className="meta">{e.dueDate || e.eventDate ? formatDateShort(e.dueDate || e.eventDate) : "Someday"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="row gap-2">
                   <button type="button" className="btn btn-ghost grow" onClick={() => setOpenId(`rename:${c.id}`)}>Rename</button>
                   <button type="button" className="btn btn-ghost grow" onClick={() => deleteEntry(c)}>Delete</button>

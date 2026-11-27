@@ -270,3 +270,10 @@ phone layout; a dark-first design system; and a first-run walkthrough.
 Still open: self-hosted fonts (an offline launch falls back to a system face), edge auto-scroll while
 dragging, a true Monday–Sunday week, the monthly migration ritual with `>` and `<`, collections
 and overlapping-block lanes.
+
+## v3: Sort, plan, theme (Nov 2026)
+- **Brain dump**: tap + and type the way you'd say it, e.g. `dentist fri 3pm #health !`. Day, time, `#list` and `!` priority come out as chips you can tap away. If nothing gets picked out, the entry goes to the Inbox.
+- **Inbox**: undated, unfiled tasks wait here. *Sort one by one* with When / Time / List and then File it. Or use *All* to select several and file them in one tap.
+- **Plan**: Day, Week, Month and Future in one tab. On Day, tap a task in the tray, then tap a time (dragging still works).
+- **Lists**: a collection shows the entries filed to it.
+- **Themes**: Settings → Appearance has Auto, Night, Day, Paper, Tide, Ember and Bloom. Every theme is checked for AA contrast in `src/lib/themes.test.js`.

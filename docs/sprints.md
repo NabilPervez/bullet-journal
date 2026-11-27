@@ -69,11 +69,11 @@ See `docs/PRD-v3.md`. Estimates are estimates (one focused session each).
 - `SortDeck` component: one card at a time, When/Time/List chips, File it / Skip / Undo, suggestions.
 - `lib/slots.js` `nextFreeSlot(blocks, date, timeOfDay)` + tests; "New list" inline.
 
-## S15: Smart capture
+## S15: Smart capture ✅
 - `lib/parse.js`: weekdays, today/tomorrow, "next week", 3pm/15:00, `#list`, `!` priority + tests.
 - Capture sheet becomes one field with parsed chips; the details drawer is optional.
 
-## S16: Plan tap-to-place and bulk
+## S16: Plan tap-to-place and bulk ✅
 - Unplanned tray + tap-slot placing in `DayAgenda`; drag kept.
 - Long-press multi-select with a bulk When/List bar in Inbox and logs.
 - Collection page shows linked entries.

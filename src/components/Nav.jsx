@@ -1,6 +1,6 @@
 // Four destinations: today's page, the Inbox of unsorted dumps, the planning
 // views (day, week, month, future) and Lists.
-export const PLAN_VIEWS = ["planday", "weekly", "monthly", "index"];
+import { PLAN_VIEWS } from "../lib/constants";
 
 const NAV_ITEMS = [
   { id: "daily", label: "Today", glyph: "•" },

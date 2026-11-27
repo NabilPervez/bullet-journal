@@ -8,7 +8,8 @@ import { normalizeSubtasks } from "./lib/subtasks";
 import { SLOT_MINUTES } from "./lib/constants";
 import { monthOffsetFromKey, toISODate } from "./lib/dates";
 import { anchorRepeat } from "./lib/recurrence";
-import { Nav, PlanTabs, PLAN_VIEWS } from "./components/Nav";
+import { Nav, PlanTabs } from "./components/Nav";
+import { PLAN_VIEWS } from "./lib/constants";
 import { InboxPage } from "./components/InboxPage";
 import { inboxEntries } from "./lib/inbox";
 import { Header } from "./components/Header";
@@ -164,6 +165,9 @@ export default function App() {
       store: meta.store?.trim() || null,
       remind: meta.remind || null,
       checkins: [],
+      listId: meta.listId || null,
+      timeOfDay: meta.timeOfDay || null,
+      sortedAt: null,
       // Type-specific fields (a reflection's month and answers).
       ...(meta.extra ?? {}),
     };
@@ -363,10 +367,10 @@ export default function App() {
         </main>
       </div>
       {/* Capture, in the thumb arc, from any log. */}
-      {compact && view !== "index" && view !== "settings" && !capturing && !searching && !showTour && (
+      {compact && view !== "index" && view !== "settings" && view !== "inbox" && !capturing && !searching && !showTour && (
         <CaptureButton onOpen={() => setCapturing(true)} />
       )}
-      {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}
+      {capturing && <CaptureSheet entries={entries} addEntry={addEntry} onClose={() => setCapturing(false)} />}
       {searching && <SearchSheet entries={entries} onClose={() => setSearching(false)} onJumpToMonth={jumpToMonth} onOpenLists={() => setView("lists")} />}
       {restoredNotice && (
         <div role="status" className="toast toast-top">

@@ -1,10 +1,10 @@
 import { toISODate } from "./dates";
-import { ENTRY_TYPES, dateFieldFor } from "./model";
+import { ALL_TYPES, dateFieldFor } from "./model";
 import { normalizeRepeat } from "./recurrence";
 import { normalizeSubtasks } from "./subtasks";
 import { SLOT_MINUTES } from "./constants";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 // Every entry carries the same keys whatever its type, so a consumer can read
 // entry.dueDate without first knowing what it is looking at.
@@ -28,6 +28,8 @@ const ENTRY_SHAPE = {
   spawnedId: null,
   // Steps of a task or items on a shopping list, and where to buy them.
   subtasks: [],
+  // Days a habit was kept, as ISO dates.
+  checkins: [],
   store: null,
 };
 
@@ -46,7 +48,7 @@ function toV1(state) {
   const entries = state.entries
     .filter((e) => e && typeof e === "object")
     .map((raw) => {
-      const type = ENTRY_TYPES[raw.type] ? raw.type : "note";
+      const type = ALL_TYPES[raw.type] ? raw.type : "note";
       const entry = { ...ENTRY_SHAPE, ...raw, type };
 
       if (!Number.isFinite(entry.createdAt) || entry.createdAt <= 0) {
@@ -123,10 +125,24 @@ function toV3(state) {
   };
 }
 
+// v3 → v4: habits. Every entry gets a check-in list; only well-formed,
+// unique ISO dates survive.
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function toV4(state) {
+  return {
+    entries: state.entries.map((e) => ({
+      ...e,
+      checkins: Array.isArray(e.checkins) ? [...new Set(e.checkins.filter((d) => typeof d === "string" && ISO.test(d)))].sort() : [],
+    })),
+    blocks: state.blocks,
+  };
+}
+
 const MIGRATIONS = [
   { to: 1, run: toV1 },
   { to: 2, run: toV2 },
   { to: 3, run: toV3 },
+  { to: 4, run: toV4 },
 ];
 
 export function migrate(state, fromVersion = 0) {

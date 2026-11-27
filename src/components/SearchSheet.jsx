@@ -1,11 +1,11 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { ENTRY_TYPES, entryRelevantDate } from "../lib/model";
+import { ALL_TYPES, entryRelevantDate, isPageType } from "../lib/model";
 import { formatDateShort, monthLabelFromKey } from "../lib/dates";
 import { groupByMonth, searchEntries } from "../lib/search";
 
 // Full height on a phone so the keyboard never covers the results; the input
 // sits at the top, under the thumb's reach only while typing.
-export function SearchSheet({ entries, onClose, onJumpToMonth }) {
+export function SearchSheet({ entries, onClose, onJumpToMonth, onOpenLists }) {
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
   const inputRef = useRef(null);
@@ -56,14 +56,14 @@ export function SearchSheet({ entries, onClose, onJumpToMonth }) {
                     {group.items.map((entry) => (
                       <li key={entry.id}>
                         <button className="search-hit" data-type={entry.type}
-                          onClick={() => { onJumpToMonth(group.key); onClose(); }}>
+                          onClick={() => { if (isPageType(entry.type)) onOpenLists(); else onJumpToMonth(group.key); onClose(); }}>
                           <span className="sticker sticker-sm sticker-static" data-type={entry.type} aria-hidden="true">
-                            {ENTRY_TYPES[entry.type]?.glyph}
+                            {ALL_TYPES[entry.type]?.glyph}
                           </span>
                           <span className="grow stack" style={{ minWidth: 0, textAlign: "left" }}>
                             <span className="entry-text" data-done={entry.done ? "true" : "false"}>{entry.text}</span>
                             <span className="meta">
-                              {formatDateShort(entryRelevantDate(entry))}
+                              {isPageType(entry.type) ? ALL_TYPES[entry.type].label : formatDateShort(entryRelevantDate(entry))}
                               {entry.done ? (entry.dropped ? " · Dropped" : " · Done") : ""}
                             </span>
                           </span>

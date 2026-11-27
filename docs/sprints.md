@@ -32,7 +32,7 @@
   `storage` events, all existing safety code). The mirror gets the eviction/corruption protection without
   rewriting the save path. A full move can follow if the journal outgrows ~5 MB.
 
-## S10 — Lists: collections and habits
+## S10 — Lists: collections and habits ✅
 - New page types `collection` (named checklist) and `habit` (daily check-ins), kept out of the logs.
 - Schema v4 migration: `checkins: []`.
 - Fifth nav tab **Lists** with Collections | Habits segments; habit week strip, streak, 30-day rate.

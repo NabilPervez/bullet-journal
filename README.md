@@ -73,8 +73,8 @@ rather than quietly replacing it.
 
 ## The screens
 
-Four destinations along the bottom on a phone, down the left on a desktop: **Future**, **Month**,
-**Week** and **Today**. The nav is part of the app shell, so it is always on screen — only the
+Five destinations along the bottom on a phone, down the left on a desktop: **Future**, **Month**,
+**Week**, **Today** and **Lists**. The nav is part of the app shell, so it is always on screen — only the
 content between the header and the nav scrolls.
 
 ### Today
@@ -100,6 +100,12 @@ Where things are, starting with what hasn't happened yet.
 
 - **Ahead** — the next twelve months. Add something with a date and it lands in the right month.
 - **Logged** — one row per month you've written in, with a breakdown and a way straight to it.
+
+### Lists
+Pages that aren't tied to a day. **Collections** are named checklists (books to read, gift ideas,
+packing). **Habits** show the last seven days as big tap targets with your current streak, and *Stats
+and month* opens the 30-day rate, best streak and a five-week grid you can tick back-fill. Neither
+appears in the logs; search finds both.
 
 ### Settings
 Behind the ⚙ in the header: theme, reminders, your journal's data (export and import), storage protection, a reminder of the
@@ -214,6 +220,8 @@ src/
     alarmSound.js      synthesised alarm chime
     persist.js         persistent-storage request and usage
     search.js          full-text search over entries
+    habits.js          habit check-ins, streaks and rates
+    mirror.js          IndexedDB backup copy of the journal
     storage.js         localStorage read/write
     transfer.js        export and import
   hooks/               drag, swipe, viewport tier, theme, onboarding

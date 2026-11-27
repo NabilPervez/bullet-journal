@@ -3,7 +3,7 @@ import { isJournalKey, loadJournal, saveJournal } from "./lib/storage";
 import { markExported, needsBackup, readBackupState, snoozeBackup } from "./lib/backup";
 import { migrate, SCHEMA_VERSION } from "./lib/migrations";
 import { initialState, journalReducer } from "./lib/journalReducer";
-import { uid } from "./lib/model";
+import { isPageType, uid } from "./lib/model";
 import { normalizeSubtasks } from "./lib/subtasks";
 import { SLOT_MINUTES } from "./lib/constants";
 import { monthOffsetFromKey, toISODate } from "./lib/dates";
@@ -17,6 +17,7 @@ import { MonthlyLogPage } from "./components/MonthlyLogPage";
 import { WeeklyLogPage } from "./components/WeeklyLogPage";
 import { DailyLogPage } from "./components/DailyLogPage";
 import { SettingsPage } from "./components/SettingsPage";
+import { ListsPage } from "./components/ListsPage";
 import { Onboarding } from "./components/Onboarding";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { AlarmSheet } from "./components/AlarmSheet";
@@ -30,7 +31,7 @@ import { useTheme } from "./hooks/useTheme";
 import { useOnboarding } from "./hooks/useOnboarding";
 import { useToday } from "./hooks/useToday";
 
-const VIEWS = ["index", "monthly", "weekly", "daily", "settings"];
+const VIEWS = ["index", "monthly", "weekly", "daily", "lists", "settings"];
 const SAVE_DEBOUNCE_MS = 200;
 
 export default function App() {
@@ -56,6 +57,8 @@ export default function App() {
   // Re-renders every view when the date changes under an open app.
   const today = useToday();
   const reminders = useReminders(entries);
+  // Collections and habits live on Lists, never in a log.
+  const logEntries = useMemo(() => entries.filter((e) => !isPageType(e.type)), [entries]);
   const reminderCtx = useMemo(() => ({ prefs: reminders.prefs, enable: reminders.enable }), [reminders.prefs, reminders.enable]);
   const [backup, setBackup] = useState(readBackupState);
   // Midday of today, not Date.now(): a reminder counted in days doesn't need
@@ -157,6 +160,7 @@ export default function App() {
       subtasks: normalizeSubtasks(meta.subtasks),
       store: meta.store?.trim() || null,
       remind: meta.remind || null,
+      checkins: [],
     };
     dispatch({ type: "add-entry", entry, blockId: uid() });
     return entry;
@@ -241,7 +245,7 @@ export default function App() {
     );
   }
 
-  const pageTitles = { index: "Future", monthly: "Month", weekly: "Week", daily: "Today", settings: "Settings" };
+  const pageTitles = { lists: "Lists", index: "Future", monthly: "Month", weekly: "Week", daily: "Today", settings: "Settings" };
 
   return (
     <ReminderContext.Provider value={reminderCtx}>
@@ -266,7 +270,7 @@ export default function App() {
           <div className="page-turn" key={view}>
           {view === "index" && (
             <IndexPage
-              entries={entries}
+              entries={logEntries}
               addEntry={addEntry}
               onJumpToMonth={jumpToMonth}
               initialTab={indexTab}
@@ -285,9 +289,12 @@ export default function App() {
               reminders={reminders}
             />
           )}
+          {view === "lists" && (
+            <ListsPage entries={entries} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} />
+          )}
           {view === "monthly" && (
             <MonthlyLogPage
-              entries={entries}
+              entries={logEntries}
               addEntry={addEntry}
               toggleEntryDone={toggleEntryDone}
               deleteEntry={deleteEntry}
@@ -297,7 +304,7 @@ export default function App() {
           )}
           {view === "weekly" && (
             <WeeklyLogPage
-              entries={entries}
+              entries={logEntries}
               addEntry={addEntry}
               toggleEntryDone={toggleEntryDone}
               deleteEntry={deleteEntry}
@@ -306,7 +313,7 @@ export default function App() {
           )}
           {view === "daily" && (
             <DailyLogPage
-              entries={entries}
+              entries={logEntries}
               blocks={blocks}
               addEntry={addEntry}
               toggleEntryDone={toggleEntryDone}
@@ -323,11 +330,11 @@ export default function App() {
         </main>
       </div>
       {/* Capture, in the thumb arc, from any log. */}
-      {compact && view !== "index" && view !== "settings" && !capturing && !searching && !showTour && (
+      {compact && view !== "index" && view !== "settings" && view !== "lists" && !capturing && !searching && !showTour && (
         <CaptureButton onOpen={() => setCapturing(true)} />
       )}
       {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}
-      {searching && <SearchSheet entries={entries} onClose={() => setSearching(false)} onJumpToMonth={jumpToMonth} />}
+      {searching && <SearchSheet entries={entries} onClose={() => setSearching(false)} onJumpToMonth={jumpToMonth} onOpenLists={() => setView("lists")} />}
       {restoredNotice && (
         <div role="status" className="toast toast-top">
           <span className="grow" style={{ fontSize: "var(--fs-meta)" }}>Your journal was restored from its backup copy.</span>

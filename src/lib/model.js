@@ -13,6 +13,20 @@ export const ENTRY_TYPES = {
   note: { glyph: "–", label: "Note", plural: "notes" },
 };
 
+// Pages that live on the Lists screen rather than in the logs: a collection is
+// a named checklist, a habit is a set of daily check-ins. Neither is filed
+// under a date, so they are kept out of every log view.
+export const PAGE_TYPES = {
+  collection: { glyph: "≡", label: "Collection", plural: "collections" },
+  habit: { glyph: "◉", label: "Habit", plural: "habits" },
+};
+
+export const ALL_TYPES = { ...ENTRY_TYPES, ...PAGE_TYPES };
+
+export function isPageType(type) {
+  return Boolean(PAGE_TYPES[type]);
+}
+
 export const SIGNIFIERS = {
   none: { char: "", label: "None" },
   priority: { char: "★", label: "Priority" },

@@ -106,7 +106,7 @@ describe("v1 → v2", () => {
 describe("v2 → v3", () => {
   it("gives every entry an empty checklist and no store", () => {
     const { entries, version } = migrate({ entries: [{ id: "a", text: "x", type: "task", createdAt: 5 }], blocks: [] }, 2);
-    expect(version).toBe(3);
+    expect(version).toBe(4);
     expect(entries[0]).toMatchObject({ subtasks: [], store: null });
   });
 
@@ -123,5 +123,20 @@ describe("v2 → v3", () => {
   it("keeps a shopping entry's type instead of turning it into a note", () => {
     const { entries } = migrate({ entries: [{ id: "s", text: "x", type: "shopping", createdAt: 5 }], blocks: [] }, 0);
     expect(entries[0].type).toBe("shopping");
+  });
+});
+
+describe("v4: habits", () => {
+  it("gives every entry a check-in list and keeps habits", () => {
+    const raw = [
+      { id: "h", text: "Read", type: "habit", createdAt: 1, checkins: ["2026-11-02", "2026-11-01", "2026-11-01", "bad", 5] },
+      { id: "c", text: "Books", type: "collection", createdAt: 1 },
+      { id: "t", text: "x", type: "task", createdAt: 1 },
+    ];
+    const { entries, version } = migrate({ entries: raw, blocks: [] }, 3);
+    expect(version).toBe(4);
+    expect(entries[0]).toMatchObject({ type: "habit", checkins: ["2026-11-01", "2026-11-02"] });
+    expect(entries[1].type).toBe("collection");
+    expect(entries[2].checkins).toEqual([]);
   });
 });

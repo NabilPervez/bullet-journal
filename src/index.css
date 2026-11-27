@@ -1965,3 +1965,64 @@ a.btn {
 }
 /* Phones: search and settings only; the theme switch lives in Settings. */
 @media (max-width: 599px) { .header-theme { display: none; } }
+
+/* ---- v2: Lists — collections and habits ---- */
+.sticker[data-type="collection"] { --sticker-color: var(--type-note); }
+.lists-columns > div:not([data-active]) { display: none; }
+@media (min-width: 900px) {
+  .lists-page > .seg { display: none; }
+  .lists-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5, 24px); align-items: start; }
+  .lists-columns > div:not([data-active]) { display: flex; }
+}
+.list-head {
+  display: flex; align-items: center; gap: var(--s3);
+  width: 100%; min-height: 48px; padding: 0;
+  background: none; border: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+}
+.list-title { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+
+.habit-card { display: flex; flex-direction: column; gap: var(--s3); }
+.habit-streak { font-weight: 800; font-variant-numeric: tabular-nums; }
+.habit-week {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+}
+.habit-day {
+  width: 100%; min-height: 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer;
+}
+.habit-dow { font-size: 12px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+.habit-day[data-today] .habit-dow { color: var(--accent); }
+.habit-dot {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid var(--line);
+  font-weight: 900; font-size: 18px;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+.habit-day[data-today] .habit-dot { border-color: var(--accent); }
+.habit-day[aria-pressed="true"] .habit-dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.habit-day:active .habit-dot { transform: scale(0.9); }
+.habit-more { align-self: flex-start; min-height: 32px; }
+.habit-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.habit-stats > div {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--s2) var(--s3); border-radius: var(--r-lg); background: var(--surface-2);
+}
+.habit-stats strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.habit-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.habit-cell {
+  aspect-ratio: 1; min-height: 40px;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--text-dim);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.habit-cell[data-today] { border-color: var(--accent); color: var(--text); }
+.habit-cell[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .habit-dot { transition: none; } }
+/* Fit seven columns inside a 360px phone card. */
+.habit-dot { width: min(40px, 100%); height: auto; aspect-ratio: 1; }
+.habit-week, .habit-grid { gap: 4px; }
+.habit-week > li, .habit-grid > * { min-width: 0; }
+.habit-cell { min-height: 0; font-size: 12px; }

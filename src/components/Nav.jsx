@@ -5,6 +5,7 @@ const NAV_ITEMS = [
   { id: "monthly", label: "Month", glyph: "▦" },
   { id: "weekly", label: "Week", glyph: "▤" },
   { id: "daily", label: "Today", glyph: "•" },
+  { id: "lists", label: "Lists", glyph: "≡" },
 ];
 
 export function Nav({ view, onChangeView }) {

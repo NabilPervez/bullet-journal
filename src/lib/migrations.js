@@ -4,7 +4,7 @@ import { normalizeRepeat } from "./recurrence";
 import { normalizeSubtasks } from "./subtasks";
 import { SLOT_MINUTES } from "./constants";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 // Every entry carries the same keys whatever its type, so a consumer can read
 // entry.dueDate without first knowing what it is looking at.
@@ -31,6 +31,11 @@ const ENTRY_SHAPE = {
   // Days a habit was kept, as ISO dates.
   checkins: [],
   store: null,
+  // v5: the list (collection id) an entry is filed in, a soft time of day,
+  // and when it was sorted out of the Inbox.
+  listId: null,
+  timeOfDay: null,
+  sortedAt: null,
 };
 
 function noonOf(iso) {
@@ -138,11 +143,27 @@ function toV4(state) {
   };
 }
 
+// v4 → v5: Inbox fields. All null, so every undated open task starts in the
+// Inbox — which is the point: it shows what still needs a day or a home.
+const TIMES = ["morning", "afternoon", "evening"];
+function toV5(state) {
+  return {
+    entries: state.entries.map((e) => ({
+      ...e,
+      listId: typeof e.listId === "string" ? e.listId : null,
+      timeOfDay: TIMES.includes(e.timeOfDay) ? e.timeOfDay : null,
+      sortedAt: Number.isFinite(e.sortedAt) ? e.sortedAt : null,
+    })),
+    blocks: state.blocks,
+  };
+}
+
 const MIGRATIONS = [
   { to: 1, run: toV1 },
   { to: 2, run: toV2 },
   { to: 3, run: toV3 },
   { to: 4, run: toV4 },
+  { to: 5, run: toV5 },
 ];
 
 export function migrate(state, fromVersion = 0) {

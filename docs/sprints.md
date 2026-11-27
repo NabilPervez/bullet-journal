@@ -61,11 +61,11 @@ See `docs/PRD-v3.md`. Estimates are estimates (one focused session each).
 - Token sets for Paper, Tide, Ember and Bloom plus Auto; `THEMES` grows; theme picker grid in Settings; remove the header toggle.
 - `lib/themes.js` contrast checker + tests.
 
-## S13: Inbox model and nav
+## S13: Inbox model and nav ✅
 - Schema v5 (`listId`, `timeOfDay`) + migration; `lib/inbox.js` (`isInbox`, counts) + tests.
 - Four-tab nav (Today, Inbox, Plan, Lists); Week/Month/Future as a segmented control in Plan; Today Inbox card.
 
-## S14: Sort flow
+## S14: Sort flow ✅
 - `SortDeck` component: one card at a time, When/Time/List chips, File it / Skip / Undo, suggestions.
 - `lib/slots.js` `nextFreeSlot(blocks, date, timeOfDay)` + tests; "New list" inline.
 

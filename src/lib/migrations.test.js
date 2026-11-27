@@ -106,7 +106,7 @@ describe("v1 → v2", () => {
 describe("v2 → v3", () => {
   it("gives every entry an empty checklist and no store", () => {
     const { entries, version } = migrate({ entries: [{ id: "a", text: "x", type: "task", createdAt: 5 }], blocks: [] }, 2);
-    expect(version).toBe(4);
+    expect(version).toBe(5);
     expect(entries[0]).toMatchObject({ subtasks: [], store: null });
   });
 
@@ -134,9 +134,23 @@ describe("v4: habits", () => {
       { id: "t", text: "x", type: "task", createdAt: 1 },
     ];
     const { entries, version } = migrate({ entries: raw, blocks: [] }, 3);
-    expect(version).toBe(4);
+    expect(version).toBe(5);
     expect(entries[0]).toMatchObject({ type: "habit", checkins: ["2026-11-01", "2026-11-02"] });
     expect(entries[1].type).toBe("collection");
     expect(entries[2].checkins).toEqual([]);
+  });
+});
+
+describe("v5 inbox fields", () => {
+  it("adds null listId, timeOfDay and sortedAt, keeping valid ones", () => {
+    const { entries, version } = migrate({ entries: [
+      { id: "a", text: "x", type: "task", createdAt: 1 },
+      { id: "b", text: "y", type: "task", createdAt: 1, listId: "L", timeOfDay: "evening", sortedAt: 5 },
+      { id: "c", text: "z", type: "task", createdAt: 1, timeOfDay: "noonish" },
+    ], blocks: [] }, 4);
+    expect(version).toBe(5);
+    expect(entries[0]).toMatchObject({ listId: null, timeOfDay: null, sortedAt: null });
+    expect(entries[1]).toMatchObject({ listId: "L", timeOfDay: "evening", sortedAt: 5 });
+    expect(entries[2].timeOfDay).toBeNull();
   });
 });

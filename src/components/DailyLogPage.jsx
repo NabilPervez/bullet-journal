@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { isInbox } from "../lib/inbox";
 import { SLOT_MINUTES } from "../lib/constants";
 import { useDragSession } from "../hooks/useDragSession";
 import { useIsCompact } from "../hooks/useViewport";
@@ -19,11 +20,16 @@ export function DailyLogPage({
   unscheduleBlock,
   resizeBlock,
   moveBlock,
+  inboxCount = 0,
+  onOpenInbox,
+  initialPane = "log",
 }) {
   const [dayOffset, setDayOffset] = useState(0);
   const [pickerEntry, setPickerEntry] = useState(null);
-  const [pane, setPane] = useState("log");
+  const [pane, setPane] = useState(initialPane);
   const compact = useIsCompact();
+  // Unsorted dumps wait in the Inbox, not in today's log.
+  const logged = useMemo(() => entries.filter((e) => !isInbox(e)), [entries]);
 
   const handleDrop = useCallback(
     ({ payload, date, slotIndex }) => {
@@ -46,7 +52,7 @@ export function DailyLogPage({
 
   const journal = (
     <Journal
-      entries={entries}
+      entries={logged}
       addEntry={addEntry}
       toggleEntryDone={toggleEntryDone}
       deleteEntry={deleteEntry}
@@ -72,11 +78,24 @@ export function DailyLogPage({
       dayOffset={dayOffset}
       setDayOffset={setDayOffset}
       compact={compact}
+      scheduleEntry={scheduleEntry}
     />
+  );
+
+  const inboxCard = inboxCount > 0 && onOpenInbox && (
+    <button className="inbox-card" onClick={onOpenInbox}>
+      <span className="inbox-card-count">{inboxCount}</span>
+      <span className="grow stack">
+        <strong>in your Inbox</strong>
+        <span style={{ fontSize: "var(--fs-meta)" }}>Give each a day and a home</span>
+      </span>
+      <span style={{ fontWeight: 700 }}>Sort →</span>
+    </button>
   );
 
   return (
     <>
+      {inboxCard && <div style={{ marginBottom: "var(--s4)" }}>{inboxCard}</div>}
       {/* Side by side there is room for both. On a phone, stacking them put
           the schedule below every entry in the journal. */}
       {compact ? (

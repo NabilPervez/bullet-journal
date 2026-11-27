@@ -17,7 +17,11 @@ export function DayAgenda({
   dayOffset,
   setDayOffset,
   compact = false,
+  scheduleEntry,
 }) {
+  // Tap-to-place: pick an unplanned entry from the tray, then tap a slot.
+  // Dragging still works; this is the route that needs no dragging at all.
+  const [placingId, setPlacingId] = useState(null);
   const entryById = useMemo(() => Object.fromEntries(entries.map((e) => [e.id, e])), [entries]);
   const [composerSlot, setComposerSlot] = useState(null);
   const [showWholeDay, setShowWholeDay] = useState(false);
@@ -37,9 +41,13 @@ export function DayAgenda({
   const dayLabel = date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   const dayBlocks = blocks.filter((b) => b.date === dateStr);
+  const unplanned = entries.filter(
+    (e) => !e.done && !e.scheduledBlockId && e.type !== "event" && e.type !== "note" && e.dueDate === dateStr
+  );
+  const placing = unplanned.find((e) => e.id === placingId) ?? null;
   // Render the part of the day that has something in it; the rest is one tap
   // away rather than a screen and a half of empty rows above it.
-  const range = visibleSlotRange(dayBlocks, { expanded: showWholeDay || !compact });
+  const range = visibleSlotRange(dayBlocks, { expanded: showWholeDay || !compact || Boolean(placing) });
   const slotIndices = Array.from({ length: range.last - range.first + 1 }, (_, i) => range.first + i);
   const hoverSlot = drag?.slot?.date === dateStr ? drag.slot.index : null;
 
@@ -131,6 +139,27 @@ export function DayAgenda({
         </div>
       </div>
 
+      {scheduleEntry && unplanned.length > 0 && (
+        <div className="stack gap-2">
+          <p className="meta" aria-live="polite">
+            {placing ? `Now tap a time for “${placing.text}”.` : `${unplanned.length} due this day without a time. Tap one, then tap a time.`}
+          </p>
+          <div className="plan-tray" role="group" aria-label="Unplanned">
+            {unplanned.map((e) => (
+              <button
+                key={e.id}
+                className="pill"
+                aria-pressed={placingId === e.id}
+                onClick={() => setPlacingId((id) => (id === e.id ? null : e.id))}
+              >
+                {e.text}
+                {e.timeOfDay ? ` · ${e.timeOfDay}` : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {range.hiddenBefore > 0 && (
         <button className="agenda-expand" onClick={() => setShowWholeDay(true)}>
           ↑ Show {minutesToLabel(0)} – {minutesToLabel((range.first - 1) * SLOT_MINUTES)}
@@ -152,7 +181,15 @@ export function DayAgenda({
                 data-slot-index={slotIndex}
                 data-slot-date={dateStr}
                 data-hover={hoverSlot === slotIndex ? "true" : "false"}
-                onClick={() => setComposerSlot(slotIndex)}
+                data-placing={placing ? "true" : "false"}
+                onClick={() => {
+                  if (placing && scheduleEntry) {
+                    scheduleEntry(placing, dateStr, slotIndex * SLOT_MINUTES, SLOT_MINUTES);
+                    setPlacingId(null);
+                  } else {
+                    setComposerSlot(slotIndex);
+                  }
+                }}
                 style={{ height: rowHeight }}
               />
             </Fragment>

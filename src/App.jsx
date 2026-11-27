@@ -8,7 +8,9 @@ import { normalizeSubtasks } from "./lib/subtasks";
 import { SLOT_MINUTES } from "./lib/constants";
 import { monthOffsetFromKey, toISODate } from "./lib/dates";
 import { anchorRepeat } from "./lib/recurrence";
-import { Nav } from "./components/Nav";
+import { Nav, PlanTabs, PLAN_VIEWS } from "./components/Nav";
+import { InboxPage } from "./components/InboxPage";
+import { inboxEntries } from "./lib/inbox";
 import { Header } from "./components/Header";
 import { UndoToast } from "./components/UndoToast";
 import { CaptureButton, CaptureSheet } from "./components/CaptureSheet";
@@ -31,7 +33,7 @@ import { useTheme } from "./hooks/useTheme";
 import { useOnboarding } from "./hooks/useOnboarding";
 import { useToday } from "./hooks/useToday";
 
-const VIEWS = ["index", "monthly", "weekly", "daily", "lists", "settings"];
+const VIEWS = ["index", "monthly", "weekly", "daily", "planday", "inbox", "lists", "settings"];
 const SAVE_DEBOUNCE_MS = 200;
 
 export default function App() {
@@ -59,6 +61,7 @@ export default function App() {
   const reminders = useReminders(entries);
   // Collections and habits live on Lists, never in a log.
   const logEntries = useMemo(() => entries.filter((e) => !isPageType(e.type)), [entries]);
+  const inboxCount = useMemo(() => inboxEntries(entries).length, [entries]);
   const reminderCtx = useMemo(() => ({ prefs: reminders.prefs, enable: reminders.enable }), [reminders.prefs, reminders.enable]);
   const [backup, setBackup] = useState(readBackupState);
   // Midday of today, not Date.now(): a reminder counted in days doesn't need
@@ -247,12 +250,12 @@ export default function App() {
     );
   }
 
-  const pageTitles = { lists: "Lists", index: "Future", monthly: "Month", weekly: "Week", daily: "Today", settings: "Settings" };
+  const pageTitles = { lists: "Lists", index: "Plan", monthly: "Plan", weekly: "Plan", planday: "Plan", inbox: "Inbox", daily: "Today", settings: "Settings" };
 
   return (
     <ReminderContext.Provider value={reminderCtx}>
     <div className="app-shell">
-      <Nav view={view} onChangeView={setView} />
+      <Nav view={view} onChangeView={setView} inboxCount={inboxCount} />
       <div className="app-main" ref={mainRef}>
         <Header
           pageTitle={pageTitles[view]}
@@ -268,6 +271,16 @@ export default function App() {
         />
         <main className="page">
           <div className="page-turn" key={view}>
+          {PLAN_VIEWS.includes(view) && <PlanTabs view={view} onChangeView={setView} />}
+          {view === "inbox" && (
+            <InboxPage
+              entries={entries}
+              updateEntry={updateEntry}
+              addEntry={addEntry}
+              deleteEntry={deleteEntry}
+              onFinished={() => setView("daily")}
+            />
+          )}
           {view === "index" && (
             <IndexPage
               entries={logEntries}
@@ -326,13 +339,31 @@ export default function App() {
               unscheduleBlock={unscheduleBlock}
               resizeBlock={resizeBlock}
               moveBlock={moveBlock}
+              inboxCount={inboxCount}
+              onOpenInbox={() => setView("inbox")}
+            />
+          )}
+          {view === "planday" && (
+            <DailyLogPage
+              entries={logEntries}
+              blocks={blocks}
+              addEntry={addEntry}
+              toggleEntryDone={toggleEntryDone}
+              deleteEntry={deleteEntry}
+              updateEntry={updateEntry}
+              dropEntry={dropEntry}
+              scheduleEntry={scheduleEntry}
+              unscheduleBlock={unscheduleBlock}
+              resizeBlock={resizeBlock}
+              moveBlock={moveBlock}
+              initialPane="schedule"
             />
           )}
           </div>
         </main>
       </div>
       {/* Capture, in the thumb arc, from any log. */}
-      {compact && view !== "index" && view !== "settings" && view !== "lists" && !capturing && !searching && !showTour && (
+      {compact && view !== "index" && view !== "settings" && !capturing && !searching && !showTour && (
         <CaptureButton onOpen={() => setCapturing(true)} />
       )}
       {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}

@@ -9,4 +9,4 @@ React 19 + Vite PWA, shipped to Google Play as a TWA. JavaScript (not TS). No ba
 - Pure logic in `src/lib/*.js` with a `*.test.js` beside it.
 - Styling: tokens and components in `src/index.css`; reuse existing classes (`panel`, `chip`, `btn`, `sheet`, `seg`, `icon-btn`).
 - Run `npm run verify` before every commit. Push to `main` at the end of each sprint.
-- Docs: `docs/PRD.md`, `docs/sprints.md`.
+- Docs: `docs/PRD.md`, `docs/PRD-v3.md` (current), `docs/sprints.md`.

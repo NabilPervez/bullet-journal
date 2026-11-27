@@ -149,8 +149,9 @@ entries carry their reminder forward. There's no server, so reminders fire while
 your recent apps; anything missed while it was closed shows as *Missed* the next time you open it.
 
 **Keep a copy.** Settings → Export JSON gives you the whole journal, and Import brings it back.
-Export Markdown gives you a readable file with tasks as checkboxes. Clearing your browser's site
-data clears the journal, so take a copy occasionally.
+Export Markdown gives you a readable file with tasks as checkboxes. Every save is also mirrored to a
+second copy in the browser's IndexedDB; if the main copy goes missing or can't be read, the app restores
+from it on open and tells you. Clearing all site data clears both, so take a copy occasionally.
 
 **Keyboard.** Enter logs an entry and saves an edit; Escape closes a sheet or cancels an edit; every
 control is reachable by Tab, and scheduling has a full keyboard path through the ⊕ picker.

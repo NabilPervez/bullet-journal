@@ -24,6 +24,7 @@ import { SearchSheet } from "./components/SearchSheet";
 import { useReminders } from "./hooks/useReminders";
 import { ReminderContext } from "./hooks/reminderContext";
 import { requestPersist } from "./lib/persist";
+import { readMirror, shouldMirror, shouldRestore, writeMirror } from "./lib/mirror";
 import { useIsCompact } from "./hooks/useViewport";
 import { useTheme } from "./hooks/useTheme";
 import { useOnboarding } from "./hooks/useOnboarding";
@@ -48,6 +49,7 @@ export default function App() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [capturing, setCapturing] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [restoredNotice, setRestoredNotice] = useState(false);
   const compact = useIsCompact();
   const { theme, setTheme, toggle: toggleTheme } = useTheme();
   const { showTour, finish: finishTour, replay: replayTour } = useOnboarding();
@@ -74,6 +76,15 @@ export default function App() {
     });
     if (stored.readonly) {
       console.warn("Marginalia: stored data could not be read; running read-only", stored.damaged);
+    }
+    // Nothing usable in localStorage: try the IndexedDB copy.
+    if (migrated.entries.length === 0) {
+      readMirror().then((mirror) => {
+        if (!shouldRestore(migrated, mirror)) return;
+        const restored = migrate(mirror, mirror.version);
+        dispatch({ type: "hydrate", entries: restored.entries, blocks: restored.blocks, version: restored.version, readonly: false });
+        setRestoredNotice(true);
+      });
     }
   }, []);
 
@@ -110,6 +121,7 @@ export default function App() {
       const result = saveJournal({ entries, blocks, version: version || SCHEMA_VERSION });
       dispatch(result.ok ? { type: "save-ok" } : { type: "save-failed", error: result.error });
       // Once there is something worth keeping, ask the browser to keep it.
+      if (result.ok && shouldMirror(entries, false)) writeMirror({ entries, blocks, version: version || SCHEMA_VERSION });
       if (result.ok && entries.length > 0 && !persistAsked.current) {
         persistAsked.current = true;
         requestPersist();
@@ -316,6 +328,12 @@ export default function App() {
       )}
       {capturing && <CaptureSheet addEntry={addEntry} onClose={() => setCapturing(false)} />}
       {searching && <SearchSheet entries={entries} onClose={() => setSearching(false)} onJumpToMonth={jumpToMonth} />}
+      {restoredNotice && (
+        <div role="status" className="toast toast-top">
+          <span className="grow" style={{ fontSize: "var(--fs-meta)" }}>Your journal was restored from its backup copy.</span>
+          <button className="btn btn-primary" onClick={() => setRestoredNotice(false)}>OK</button>
+        </div>
+      )}
       <UpdatePrompt />
       <UndoToast undo={undo} onUndo={undoLast} onDismiss={dismissUndo} />
       {showTour && <Onboarding onDone={finishTour} />}

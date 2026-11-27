@@ -26,5 +26,17 @@
 - "From earlier" review on Today.
 - Search sheet from the header; `lib/search.js` + tests.
 
-## Later (not in this release)
-Collections, habit tracker, monthly reflection, IndexedDB storage.
+## S9 — IndexedDB backup copy ✅
+- Every save is mirrored to IndexedDB; an empty or unreadable localStorage is restored from it on open.
+- **Deviation from "move to IndexedDB":** localStorage stays the working copy (sync load, cross-tab
+  `storage` events, all existing safety code). The mirror gets the eviction/corruption protection without
+  rewriting the save path. A full move can follow if the journal outgrows ~5 MB.
+
+## S10 — Lists: collections and habits
+- New page types `collection` (named checklist) and `habit` (daily check-ins), kept out of the logs.
+- Schema v4 migration: `checkins: []`.
+- Fifth nav tab **Lists** with Collections | Habits segments; habit week strip, streak, 30-day rate.
+- `lib/habits.js` + tests; search covers lists.
+
+## Later
+Monthly reflection, sync.
